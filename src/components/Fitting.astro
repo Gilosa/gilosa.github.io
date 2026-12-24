@@ -1,0 +1,397 @@
+---
+import { Image } from 'astro:assets';
+import { photos, type PhotoId } from '../data/photos';
+import { BOOKING_URL, PAYMENT_EMAIL, SECTION_IDS, TYRE_SHOPS } from '../data/site';
+import { getDict, type Lang } from '../i18n';
+import Button from './Button.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { fitting, hero, bookingNote } = getDict(lang);
+
+// One look per step. A photo where it adds something, a plain panel where it would only repeat.
+const looks: { tone: 'dark' | 'green' | 'white'; photo?: PhotoId }[] = [
+  { tone: 'dark', photo: 'wheel' },
+  { tone: 'green' },
+  { tone: 'white' },
+  { tone: 'dark' },
+];
+
+// Words in the copy that become links.
+const links: Record<string, string> = {
+  Melga: TYRE_SHOPS.melga,
+  ic24: TYRE_SHOPS.ic24,
+  [PAYMENT_EMAIL]: `mailto:${PAYMENT_EMAIL}`,
+};
+const linked = (text: string) =>
+  text
+    .split(new RegExp(`(${Object.keys(links).join('|').replaceAll('.', '\\.')})`))
+    .map((part) => ({ part, href: links[part] }));
+---
+
+<section class="fitting" id={SECTION_IDS.tyres} aria-labelledby="fitting-title">
+  <div class="head" data-keep>
+    <h2 class="h2" id="fitting-title" data-reveal>{fitting.title}</h2>
+    <p class="lead" data-reveal>{fitting.lead}</p>
+  </div>
+
+  <div class="strip" data-strip tabindex="0" role="group" aria-labelledby="fitting-title">
+    <ol class="steps">
+      {
+        fitting.steps.map((step, i) => {
+          const { tone, photo } = looks[i]!;
+          return (
+            <li class:list={['step', tone, photo && 'shaded']} data-reveal>
+              {photo && (
+                <Image
+                  class="photo"
+                  src={photos[photo].src}
+                  alt=""
+                  widths={[400, 640, 960]}
+                  sizes="(min-width: 768px) 440px, 84vw"
+                  style={photos[photo].position && `object-position: ${photos[photo].position}`}
+                  loading="lazy"
+                />
+              )}
+              <span class="number" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3>{step.title}</h3>
+              <p>
+                {linked(step.text).map(({ part, href }) =>
+                  href ? (
+                    <a
+                      href={href}
+                      target={href.startsWith('http') ? '_blank' : undefined}
+                      rel={href.startsWith('http') ? 'noopener' : undefined}
+                    >
+                      {part}
+                    </a>
+                  ) : (
+                    part
+                  ),
+                )}
+              </p>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+
+  <div class="foot">
+    <div class="arrows" data-strip-buttons hidden>
+      <button type="button" data-strip-prev aria-label={fitting.prev} disabled>
+        <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path d="M13.5 8h-11M7.5 3l-5 5 5 5"></path></svg>
+      </button>
+      <button type="button" data-strip-next aria-label={fitting.next}>
+        <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path d="M2.5 8h11M8.5 3l5 5-5 5"></path></svg>
+      </button>
+    </div>
+    <div class="hours" data-hours data-reveal>
+      <h3>{fitting.hoursTitle}</h3>
+      <p class="time">{fitting.hours}</p>
+      <p class="peak">{fitting.peak}</p>
+    </div>
+    <div class="book">
+      <Button href={BOOKING_URL} variant="accent" note={bookingNote}>{hero.book}</Button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/strip';
+</script>
+
+<style>
+  .fitting {
+    margin: var(--gap);
+    padding-block: clamp(56px, 8vw, 120px);
+    border-radius: var(--radius);
+    background: var(--mist);
+    overflow: hidden;
+  }
+
+  .head,
+  .foot {
+    padding-inline: var(--edge);
+  }
+
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .lead {
+    max-width: 24em;
+    text-wrap: balance;
+    font-size: clamp(1.125rem, 1.5vw, 1.3125rem);
+    line-height: 1.4;
+  }
+
+  .strip {
+    margin-top: clamp(32px, 5vw, 64px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge);
+    scrollbar-width: none;
+  }
+
+  .strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .strip:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .steps {
+    display: grid;
+    grid-auto-columns: min(440px, 100vw - 2 * var(--gap) - 2 * var(--edge) - 20px);
+    grid-auto-flow: column;
+    grid-template-rows: minmax(clamp(240px, 25vw, 370px), 1fr) auto auto; /* number, title, text: in line across the cards */
+    column-gap: var(--gap);
+    width: max-content;
+    padding-inline: var(--edge);
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    padding: clamp(24px, 2.4vw, 34px);
+    border-radius: 28px;
+    overflow: hidden;
+    isolation: isolate;
+    scroll-snap-align: start;
+  }
+
+  .number {
+    margin-top: -0.12em;
+    font-size: clamp(8rem, 14vw, 12.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.06em;
+  }
+
+  .step h3 {
+    margin-top: 32px;
+    font-size: clamp(1.4375rem, 1.1rem + 1.2vw, 1.9375rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  .step p {
+    margin-top: 12px;
+    text-wrap: pretty;
+  }
+
+  /* Padding inside a line widens the tap area without moving the text. */
+  .step a {
+    margin-inline: -8px;
+    padding: 11px 8px;
+    font-weight: 700;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+
+  .photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .step.dark {
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .shaded::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    /* Behind the number and behind the text: dark enough for white on a white photo. */
+    background:
+      radial-gradient(circle at 90px 110px, rgb(20 24 21 / 0.56) 125px, transparent 270px),
+      linear-gradient(to top, var(--ink) 90px, rgb(20 24 21 / 0.76) 240px, transparent 370px);
+  }
+
+  .step.green {
+    background: var(--green);
+    color: var(--white);
+  }
+
+  .step.white {
+    background: var(--white);
+  }
+
+  .step.white .number {
+    color: var(--green);
+  }
+
+  .foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    margin-top: 24px;
+  }
+
+  .arrows {
+    display: flex;
+    gap: 8px;
+  }
+
+  /* strip.ts shows them. Their place is kept, so nothing moves. */
+  .arrows[hidden] {
+    visibility: hidden;
+  }
+
+  .arrows button {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--white);
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .arrows button:disabled {
+    background: rgb(20 24 21 / 0.08);
+    color: rgb(20 24 21 / 0.4);
+    cursor: default;
+  }
+
+  .arrows svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Without scripts the buttons do nothing. The strip still scrolls. */
+  @media (scripting: none) {
+    .arrows {
+      display: none;
+    }
+  }
+
+  .hours h3 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .time {
+    font-size: clamp(min(2.5rem, 13vw), 5vw, 4rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+  }
+
+  .peak {
+    max-width: 27em;
+    text-wrap: pretty;
+    margin-top: 8px;
+  }
+
+  @media (min-width: 900px) {
+    .head {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 48px;
+    }
+
+    .head .h2 {
+      max-width: 11em;
+    }
+
+    .lead {
+      max-width: 17em;
+    }
+
+    .foot {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      row-gap: 56px;
+    }
+
+    .arrows {
+      grid-column: 1 / -1;
+      justify-content: flex-end;
+    }
+  }
+
+  @media (hover: hover) {
+    .arrows button:enabled:hover {
+      background: var(--green);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arrows button {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .fitting {
+      padding-block: 40px 32px;
+    }
+
+    .foot {
+      row-gap: 24px;
+      break-inside: avoid;
+    }
+
+    .head {
+      display: block;
+    }
+
+    .lead {
+      margin-top: 20px;
+    }
+
+    .strip {
+      overflow: visible;
+    }
+
+    .steps {
+      grid: auto / 1fr 1fr;
+      gap: var(--gap);
+      width: auto;
+    }
+
+    .step {
+      grid-row: auto;
+      grid-template-rows: auto;
+      align-content: start;
+      break-inside: avoid;
+    }
+
+    .photo,
+    .shaded::before {
+      display: none;
+    }
+
+    .arrows {
+      display: none;
+    }
+  }
+</style>

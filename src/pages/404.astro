@@ -1,0 +1,91 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Button from '../components/Button.astro';
+import { getDict, PATHS } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+// One page for both languages: the host shows it for any address that does not exist.
+const lt = getDict('lt').notFound;
+const en = getDict('en').notFound;
+---
+
+<Base lang="lt" title={`${lt.title} | Vilktukas`} description={lt.text}>
+  <main id="main" class="panel page">
+    <a class="logo" href={PATHS.home.lt}>
+      <Image src={logo} alt="Vilktukas" width={157} densities={[1, 2, 3]} loading="eager" />
+    </a>
+    <div class="words">
+      <h1>{lt.title}</h1>
+      <p>{lt.text}</p>
+      <Button href={PATHS.home.lt}>{lt.home}</Button>
+    </div>
+    <div class="words english" lang="en">
+      <h2>{en.title}</h2>
+      <p>{en.text}</p>
+      <Button href={PATHS.home.en} variant="ghost">{en.home}</Button>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .page {
+    display: grid;
+    grid-template: auto 1fr auto / minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: clamp(40px, 6vw, 72px);
+    min-height: calc(100svh - 2 * var(--gap));
+    padding: clamp(20px, 3vw, 32px) var(--edge) clamp(40px, 6vw, 72px);
+    background:
+      radial-gradient(70% 90% at 85% 120%, rgb(124 203 90 / 0.3), transparent 75%),
+      var(--ink);
+  }
+
+  /* The picture has its own white margins: they make the plate. */
+  .logo {
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--white);
+  }
+
+  .logo img {
+    width: auto;
+    height: 56px;
+    aspect-ratio: 1280 / 535;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 20px;
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  }
+
+  .words :global(.btn) {
+    margin-top: 8px;
+    font-size: 1.0625rem;
+  }
+
+  h1 {
+    font-size: clamp(2.6rem, 7vw, 5.75rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .english {
+    gap: 12px;
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+</style>

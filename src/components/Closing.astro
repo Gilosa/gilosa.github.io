@@ -1,0 +1,137 @@
+---
+import { company, FREIGHT_EMAIL, FREIGHT_PHONE, freightHref, MAPS_URL, tel } from '../data/site';
+import { getDict, type Lang } from '../i18n';
+import Button from './Button.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { closing, transport } = getDict(lang);
+---
+
+<section class="panel closing" data-closing aria-labelledby="closing-title">
+  <div class="main">
+    <div class="words" data-reveal>
+      <h2 id="closing-title">{closing.title}</h2>
+      <p>{closing.text}</p>
+    </div>
+    <div class="ways" data-reveal>
+      <div class="actions">
+        <Button href={freightHref(transport.subject)} variant="accent">{transport.ask}</Button>
+        <Button href={tel(FREIGHT_PHONE)} variant="ghost">
+          {transport.call}{' '}
+          <span class="phone">{FREIGHT_PHONE}</span>
+        </Button>
+      </div>
+      {/* To read and copy: the button does nothing on a computer without a mail program. */}
+      <a class="email" href={freightHref(transport.subject)}>{FREIGHT_EMAIL}</a>
+    </div>
+  </div>
+  <div class="place">
+    <address lang="lt">{company.address}</address>
+    <a href={MAPS_URL} target="_blank" rel="noopener">{closing.maps}</a>
+  </div>
+</section>
+
+<style>
+  .closing {
+    display: grid;
+    grid-template: 1fr auto / minmax(0, 1fr);
+    justify-items: center;
+    gap: clamp(48px, 6vw, 88px);
+    min-height: min(760px, 86svh);
+    padding: clamp(72px, 10vw, 144px) var(--edge) clamp(28px, 3vw, 44px);
+    text-align: center;
+    background:
+      radial-gradient(
+        90% 85% at 50% 112%,
+        rgb(124 203 90 / 0.5) 0%,
+        rgb(55 118 29 / 0.5) 32%,
+        rgb(55 118 29 / 0.16) 62%,
+        transparent 82%
+      ),
+      var(--ink);
+  }
+
+  h2 {
+    max-width: 9em;
+    font-size: clamp(2.75rem, 9vw, 8rem);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .main {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: clamp(32px, 3.6vw, 52px);
+    width: 100%;
+  }
+
+  .words {
+    display: grid;
+    justify-items: center;
+    gap: clamp(20px, 2.4vw, 32px);
+  }
+
+  .words p {
+    max-width: 24em;
+    font-size: clamp(1.125rem, 1.8vw, 1.5rem);
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .ways {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .actions {
+    display: grid;
+    gap: 12px;
+    width: min(400px, 100%);
+    text-align: left;
+  }
+
+  @media (min-width: 768px) {
+    .actions {
+      display: flex;
+      align-items: start;
+      justify-content: center;
+      width: auto;
+    }
+  }
+
+  /* Stays in one piece where it fits. */
+  .phone {
+    display: inline-block;
+  }
+
+  .place {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 28px;
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  .email,
+  .place a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    text-underline-offset: 4px;
+  }
+</style>

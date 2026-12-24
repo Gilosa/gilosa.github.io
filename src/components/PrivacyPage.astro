@@ -1,0 +1,74 @@
+---
+import { getDict, type Lang } from '../i18n';
+import Base from '../layouts/Base.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import MobileBar from './MobileBar.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { privacy } = getDict(lang);
+// Odd parts are the email addresses.
+const paragraphs = privacy.paragraphs.map((text) => text.split(/([\w.]+@[\w.]+\w)/));
+---
+
+<Base lang={lang} page="privacy" title={`${privacy.title} | Vilktukas`} description={privacy.paragraphs[0]!}>
+  <Header lang={lang} page="privacy" />
+  <main id="main">
+    <div class="panel top">
+      <div class="wrap"><h1>{privacy.title}</h1></div>
+    </div>
+    <div class="dots body">
+      <div class="wrap text">
+        {
+          paragraphs.map((parts) => (
+            <p>{parts.map((part, index) => (index % 2 ? <a href={`mailto:${part}`}>{part}</a> : part))}</p>
+          ))
+        }
+      </div>
+    </div>
+  </main>
+  <Footer lang={lang} />
+  <MobileBar lang={lang} />
+</Base>
+
+<style>
+  .top {
+    margin-top: calc(env(safe-area-inset-top) + var(--gap));
+    padding-block: calc(var(--bar) + clamp(64px, 10vw, 140px)) clamp(32px, 4vw, 56px);
+    background:
+      radial-gradient(70% 90% at 85% 120%, rgb(124 203 90 / 0.3), transparent 75%),
+      var(--ink);
+  }
+
+  h1 {
+    font-size: clamp(2.6rem, 7vw, 5.75rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+
+  /* Inset like the panel above, so the text starts below the heading. */
+  .body {
+    margin-inline: var(--gap);
+  }
+
+  .text {
+    display: grid;
+    gap: 1.25em;
+    padding-block: clamp(48px, 7vw, 104px);
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  }
+
+  .text p {
+    max-width: 34em;
+  }
+
+  .text a {
+    color: var(--green);
+    text-underline-offset: 0.2em;
+  }
+</style>

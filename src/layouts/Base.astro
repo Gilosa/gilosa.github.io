@@ -1,0 +1,52 @@
+---
+import '@fontsource-variable/red-hat-display/index.css';
+import '../styles/global.css';
+import { getDict, PATHS, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  /** Left out for the page for wrong addresses, which has no address of its own. */
+  page?: 'home' | 'privacy';
+  title: string;
+  description: string;
+}
+
+const { lang, page, title, description } = Astro.props;
+const url = (path: string) => new URL(path, Astro.site).href;
+// At any other address this is a prototype, which search engines should not list next to the real site.
+const listed = page && Astro.site?.host === 'vilktukas.lt';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {
+      page && (
+        <>
+          <link rel="canonical" href={url(PATHS[page][lang])} />
+          <link rel="alternate" hreflang="lt" href={url(PATHS[page].lt)} />
+          <link rel="alternate" hreflang="en" href={url(PATHS[page].en)} />
+          <link rel="alternate" hreflang="x-default" href={url(PATHS[page].lt)} />
+          <meta property="og:url" content={url(PATHS[page][lang])} />
+        </>
+      )
+    }
+    {!listed && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang === 'lt' ? 'lt_LT' : 'en_GB'} />
+    <meta property="og:image" content={url('/og.jpg')} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{getDict(lang).nav.skip}</a>
+    <slot />
+  </body>
+</html>

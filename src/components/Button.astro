@@ -1,0 +1,171 @@
+---
+interface Props {
+  href: string;
+  /** accent: yellow, for the freight enquiry, on any background. light: white, for ink panels. dark: ink, for light areas. ghost: outlined, takes the colour around it. */
+  variant?: 'accent' | 'light' | 'dark' | 'ghost';
+  /** Small print below the button. Shown in English, for screen readers only in Lithuanian. */
+  note?: string;
+}
+
+const { href, variant = 'light', note } = Astro.props;
+const external = href.startsWith('http');
+---
+
+<a
+  class:list={['btn', `btn-${variant}`]}
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener' : undefined}
+>
+  <span class="btn-face">
+    <span class="btn-label"><slot /></span>
+    <span class="btn-arrow">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <path d={external ? 'M4 12l8-8M5.5 4H12v6.5' : 'M2.5 8h11M8.5 3l5 5-5 5'}></path>
+      </svg>
+    </span>
+  </span>
+  {note && <span class="btn-note">{note}</span>}
+</a>
+
+<style>
+  .btn {
+    --face: var(--white);
+    --text: var(--ink);
+    --disc: var(--green);
+    --arrow: var(--white);
+    position: relative;
+    display: inline-grid;
+    align-content: start;
+    gap: 10px;
+    max-width: 100%;
+    text-decoration: none;
+  }
+
+  .btn-accent {
+    --face: var(--yellow);
+    --disc: rgb(20 24 21 / 0.12);
+    --arrow: var(--ink);
+  }
+
+  .btn-dark {
+    --face: var(--ink);
+    --text: var(--white);
+    --disc: var(--bright);
+    --arrow: var(--ink);
+  }
+
+  .btn-ghost {
+    --face: transparent;
+    --text: currentcolor;
+    --disc: color-mix(in srgb, currentcolor 14%, transparent);
+    --arrow: currentcolor;
+  }
+
+  .btn-face {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 56px;
+    padding: 8px 8px 8px 24px;
+    border-radius: 28px;
+    background: var(--face);
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: left;
+    transition: background-color 0.2s;
+  }
+
+  .btn-ghost .btn-face {
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentcolor 32%, transparent);
+  }
+
+  .btn-arrow {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--disc);
+    color: var(--arrow);
+  }
+
+  .btn-arrow svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* As wide as the button, however long the text. */
+  .btn-note {
+    width: 0;
+    min-width: 100%;
+    padding-inline: 24px 8px;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    text-align: left;
+  }
+
+  :global(:lang(lt)) > .btn-note {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .btn:focus-visible {
+    outline: none;
+  }
+
+  .btn:focus-visible .btn-face {
+    outline: 3px solid var(--green);
+    outline-offset: 3px;
+  }
+
+  :global(.panel) .btn:focus-visible .btn-face {
+    outline-color: var(--bright);
+  }
+
+  @media (hover: hover) {
+    .btn-accent:hover {
+      --face: #f0bd0c;
+    }
+
+    .btn-light:hover {
+      --face: var(--mist);
+    }
+
+    .btn-dark:hover {
+      --face: #2a302b;
+    }
+
+    .btn-ghost:hover {
+      --face: color-mix(in srgb, currentcolor 10%, transparent);
+    }
+
+    .btn:hover svg {
+      transform: translateX(2px);
+    }
+
+    .btn[target]:hover svg {
+      transform: translate(1.5px, -1.5px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-face,
+    .btn-arrow svg {
+      transition: none;
+    }
+  }
+</style>

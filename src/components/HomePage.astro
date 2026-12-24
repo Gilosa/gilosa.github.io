@@ -1,0 +1,38 @@
+---
+import { getDict, type Lang } from '../i18n';
+import Base from '../layouts/Base.astro';
+import Closing from './Closing.astro';
+import Fitting from './Fitting.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import MobileBar from './MobileBar.astro';
+import Services from './Services.astro';
+import Team from './Team.astro';
+import Transport from './Transport.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { meta } = getDict(lang);
+---
+
+<Base lang={lang} page="home" title={meta.title} description={meta.description}>
+  <Header lang={lang} page="home" />
+  <main id="main">
+    <Hero lang={lang} />
+    <Transport lang={lang} />
+    <Services lang={lang} />
+    <Fitting lang={lang} />
+    <Team lang={lang} />
+    <Closing lang={lang} />
+  </main>
+  <Footer lang={lang} />
+  <MobileBar lang={lang} />
+</Base>
+
+<script>
+  import '../scripts/motion.ts';
+</script>

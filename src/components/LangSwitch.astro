@@ -1,0 +1,73 @@
+---
+import { getDict, otherLang, PATHS, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  page: 'home' | 'privacy';
+}
+
+const { lang, page } = Astro.props;
+const other = otherLang(lang);
+// Languages are named in themselves, whatever the page's language.
+const NAMES: Record<Lang, string> = { lt: 'Lietuvių', en: 'English' };
+---
+
+<div class="lang" role="group" aria-label={getDict(lang).nav.language}>
+  {
+    (['lt', 'en'] as const).map((code) =>
+      code === other ? (
+        <a href={PATHS[page][code]} hreflang={code} lang={code} data-lang-switch>
+          {code.toUpperCase()} <span class="sr">{NAMES[code]}</span>
+        </a>
+      ) : (
+        <span class="current" aria-current="true">
+          {code.toUpperCase()} <span class="sr">{NAMES[code]}</span>
+        </span>
+      ),
+    )
+  }
+</div>
+
+<script>
+  import '../scripts/lang-switch';
+</script>
+
+<style>
+  .lang {
+    display: flex;
+    flex: none;
+    padding: 4px;
+    border-radius: 24px;
+    background: color-mix(in srgb, currentcolor 10%, transparent);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .lang > * {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 40px;
+    height: 36px;
+    border-radius: 18px;
+    text-decoration: none;
+  }
+
+  .current {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  a::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      background: color-mix(in srgb, currentcolor 14%, transparent);
+    }
+  }
+</style>

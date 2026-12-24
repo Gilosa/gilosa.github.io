@@ -1,0 +1,94 @@
+---
+import { BOOKING_URL, FREIGHT_PHONE, tel } from '../data/site';
+import { getDict, type Lang } from '../i18n';
+import Button from './Button.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { nav, bookingNote } = getDict(Astro.props.lang);
+---
+
+<div class="bar" data-mobile-bar>
+  <Button href={tel(FREIGHT_PHONE)} variant="dark">{nav.call}</Button>
+  <Button href={BOOKING_URL} variant="ghost" note={bookingNote}>{nav.tyresCta}</Button>
+</div>
+
+<style>
+  /* Sticky, not fixed: at the end of the page the bar has its own place below the footer. */
+  .bar {
+    position: sticky;
+    bottom: max(var(--gap), env(safe-area-inset-bottom));
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--phone-bar);
+    margin: 0 var(--gap) max(var(--gap), env(safe-area-inset-bottom));
+    padding: 8px;
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow:
+      0 0 0 1px rgb(20 24 21 / 0.06),
+      0 12px 40px rgb(20 24 21 / 0.2);
+  }
+
+  .bar :global(.btn) {
+    flex: 1 1 auto;
+  }
+
+  /* Only the longer text gives way when there is no room for both. */
+  .bar :global(.btn:first-child) {
+    flex-shrink: 0;
+  }
+
+  .bar :global(.btn:last-child) {
+    min-width: 0;
+  }
+
+  .bar :global(.btn-face) {
+    min-height: 48px;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 18px;
+    font-size: min(0.9375rem, 6vw); /* very large text breaks into two lines, but no word breaks in two */
+    text-align: center;
+  }
+
+  .bar :global(.btn-arrow) {
+    width: 18px;
+    height: 18px;
+    background: none;
+    color: inherit;
+  }
+
+  /* For screen readers only: the bar has no room, and the hero shows the same note. */
+  .bar :global(.btn .btn-note) {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 374px) {
+    .bar :global(.btn-face) {
+      padding-inline: 10px;
+    }
+
+    .bar :global(.btn-arrow) {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .bar {
+      display: none;
+    }
+  }
+</style>

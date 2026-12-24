@@ -1,0 +1,256 @@
+---
+import { type Group, initials, people, SECTION_IDS, tel } from '../data/site';
+import { getDict, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { team } = getDict(lang);
+const groups: Group[] = ['transport', 'service', 'admin'];
+const roles: Record<string, string> = team.roles;
+---
+
+<section class="dots team" id={SECTION_IDS.contacts} aria-labelledby="team-title">
+  <div class="inner">
+    <h2 class="h2" id="team-title" data-reveal data-keep>{team.title}</h2>
+    {
+      groups.map((group) => (
+        <div class:list={['group', group]}>
+          <h3 data-reveal data-keep>{team.groups[group]}</h3>
+          <ul class="cards">
+            {people
+              .filter((person) => person.group === group)
+              .map((person) => (
+                <li class="card" data-person data-reveal>
+                  <div class="person">
+                    <span class="initials" aria-hidden="true">
+                      {initials(person.name)}
+                    </span>
+                    <div class="who">
+                      <h4 lang="lt">{person.name}</h4>
+                      <p>{roles[person.id]}</p>
+                    </div>
+                    <div class="links">
+                      <a class="phone" href={tel(person.phone)}>
+                        {person.phone}
+                      </a>
+                      <a href={`mailto:${person.email}`}>{person.email}</a>
+                    </div>
+                  </div>
+                </li>
+              ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .team {
+    padding-block: clamp(72px, 10vw, 152px) clamp(64px, 8vw, 128px);
+  }
+
+  .inner {
+    padding-inline: calc(var(--gap) + var(--edge));
+  }
+
+  @media (max-width: 639px) {
+    .inner {
+      padding-inline: var(--gap);
+    }
+
+    .h2,
+    h3 {
+      padding-inline: var(--edge);
+    }
+  }
+
+  .h2 {
+    max-width: 11em;
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    margin-top: clamp(44px, 5vw, 72px);
+  }
+
+  h3 {
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .cards {
+    display: grid;
+    gap: var(--gap);
+  }
+
+  .card {
+    min-width: 0;
+    padding: 20px;
+    border-radius: 28px;
+    background: var(--mist);
+    container-type: inline-size;
+  }
+
+  .person {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px 16px;
+  }
+
+  .initials {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--green);
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  /* Transport is who most visitors need. */
+  .transport .initials {
+    background: var(--green);
+    color: var(--white);
+  }
+
+  h4 {
+    font-size: 1.3125rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  .who p {
+    margin-top: 4px;
+  }
+
+  .links {
+    display: grid;
+    grid-column: 2;
+    justify-items: start;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    text-decoration-color: rgb(20 24 21 / 0.3);
+    text-underline-offset: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  .links .phone {
+    font-size: 1.1875rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  @media (min-width: 640px) {
+    .cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .card {
+      padding: 24px;
+    }
+
+    .person {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .initials {
+      width: 64px;
+      height: 64px;
+    }
+
+    .links {
+      grid-column: auto;
+    }
+
+    /* Whoever leads the group gets the wide card, which also fills the odd rows. */
+    :is(.transport, .admin) .card:first-child {
+      grid-column: span 2;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .group {
+      grid-template-columns: 200px 1fr;
+      gap: 32px;
+    }
+
+    h3 {
+      padding-top: 24px;
+    }
+
+    .cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .service .card:first-child {
+      grid-column: span 2;
+    }
+
+    .admin .card:first-child {
+      grid-column: auto;
+    }
+  }
+
+  @media print {
+    .group {
+      display: block; /* breaks between rows of a grid are less predictable */
+    }
+
+    .cards {
+      margin-top: 20px;
+    }
+
+    .card {
+      break-inside: avoid;
+    }
+  }
+
+  /* Wide cards: contacts beside the name. */
+  @container (min-width: 480px) {
+    .person {
+      grid-template-columns: 1fr 1fr;
+      align-content: space-between;
+      align-items: end;
+      height: 100%;
+    }
+
+    h4 {
+      font-size: 1.75rem;
+    }
+
+    .initials {
+      grid-column: 1 / -1;
+    }
+
+    .links {
+      grid-column: 2;
+    }
+  }
+
+  @media (hover: hover) {
+    .links a:hover {
+      color: var(--green);
+      text-decoration: underline;
+      text-decoration-color: currentcolor;
+    }
+  }
+</style>

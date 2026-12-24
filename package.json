@@ -1,0 +1,40 @@
+{
+  "name": "vilktukas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "export ASTRO_TELEMETRY_DISABLED=1; npm run test:unit & u=$!; astro check & c=$!; wait $u; r=$?; wait $c && [ $r -eq 0 ] && astro build",
+    "test:unit": "vitest run tests/unit",
+    "test:dist": "vitest run tests/dist",
+    "test:e2e": "vitest run tests/e2e --passWithNoTests --testTimeout=30000",
+    "test": "npm run build && { npm run test:dist & d=$!; npm run test:e2e & e=$!; wait $d; r=$?; wait $e && [ $r -eq 0 ]; }",
+    "map": "node scripts/build-map.mjs",
+    "og": "node scripts/build-og.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/red-hat-display": "^5.3.1",
+    "astro": "^7.5.3",
+    "gsap": "^3.15.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "axe-core": "^4.14.1",
+    "d3-geo": "^3.1.2",
+    "lighthouse": "^13.9.1",
+    "node-html-parser": "^9.0.23",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "topojson-client": "^3.1.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "world-atlas": "^2.0.2"
+  }
+}

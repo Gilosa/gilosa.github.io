@@ -1,0 +1,292 @@
+---
+import { Image } from 'astro:assets';
+import eu1 from '../assets/eu/1.png';
+import eu2 from '../assets/eu/2.png';
+import eu3 from '../assets/eu/3.png';
+import logo from '../assets/logo.png';
+import { photos } from '../data/photos';
+import { company, RANCH_URL } from '../data/site';
+import { getDict, PATHS, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { footer, eu } = getDict(lang);
+const official = getDict('lt').eu;
+
+const details = [
+  [footer.code, company.code],
+  [footer.vat, company.vat],
+  [footer.address, company.address],
+  [footer.bank, company.bank],
+  [footer.bankCode, company.bankCode],
+  ['IBAN', company.iban],
+  ['SWIFT', company.swift],
+];
+
+const logos = [
+  { src: eu1, alt: { lt: 'Finansuoja Europos Sąjunga, NextGenerationEU', en: 'Funded by the European Union, NextGenerationEU' } },
+  { src: eu2, alt: { lt: 'Naujos kartos Lietuva', en: 'Next Generation Lithuania' } },
+  { src: eu3, alt: { lt: 'Lietuvos energetikos agentūra', en: 'Lithuanian Energy Agency' } },
+];
+
+const credited = Object.values(photos).flatMap(({ alt, credit }) => (credit ? [{ alt: alt[lang], ...credit }] : []));
+
+const versions = lang === 'lt' ? [{ code: 'lt', ...official }] : [{ code: 'en', ...eu }, { code: 'lt', ...official }];
+---
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="company">
+      <Image class="logo" src={logo} alt="" width={440} />
+      <div>
+        <h2>{company.name}</h2>
+        <dl aria-label={footer.company}>
+          {
+            details.map(([term, value]) => (
+              <div>
+                <dt>{term}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+
+    <div class="eu">
+      <div class="logos">
+        {logos.map(({ src, alt }) => <Image src={src} alt={alt[lang]} data-eu-logo />)}
+      </div>
+      <details data-eu>
+        <summary>{footer.eu}</summary>
+        <div class="versions">
+          {
+            versions.map(({ code, notices, hashtags }) => (
+              <div lang={code}>
+                {notices.map(({ title, body }) => (
+                  <>
+                    <h3>{title}</h3>
+                    {body.map((paragraph) => (
+                      <p>{paragraph}</p>
+                    ))}
+                  </>
+                ))}
+                {code === 'lt' && <p class="tags">{hashtags.join(' ')}</p>}
+              </div>
+            ))
+          }
+        </div>
+      </details>
+      {
+        credited.length > 0 && (
+          <details data-credits>
+            <summary>{footer.credits}</summary>
+            <p>{footer.photoNote}</p>
+            <ul class="credits">
+              {credited.map(({ alt, author, source, licence, licenceUrl }) => (
+                <li>
+                  {alt}: <a href={source}>{author}</a>, <a href={licenceUrl}>{licence}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )
+      }
+    </div>
+
+    <p class="links">
+      <a href={RANCH_URL}>{footer.ranch}</a>
+      <a href={PATHS.privacy[lang]}>{footer.privacy}</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin: var(--gap);
+    padding-block: clamp(40px, 6vw, 80px) clamp(24px, 3vw, 40px);
+    border-radius: var(--radius);
+    background: var(--mist);
+    font-size: 0.9375rem;
+  }
+
+  .company {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .logo {
+    width: 200px;
+    margin: -12px 0 0 -23px; /* the picture's own empty margin */
+    mix-blend-mode: multiply; /* its white ground takes the footer's colour */
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+    gap: 20px 32px;
+    margin-top: 28px;
+  }
+
+  dt {
+    color: #56605a;
+  }
+
+  dd {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .eu {
+    display: grid;
+    gap: 8px;
+    margin-top: clamp(40px, 5vw, 64px);
+  }
+
+  .logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 32px;
+    padding: 24px clamp(20px, 4vw, 48px);
+    border-radius: 20px;
+    background: var(--white);
+  }
+
+  .logos img {
+    width: auto;
+    height: 52px;
+  }
+
+  details {
+    border-radius: 20px;
+    background: var(--white);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px clamp(20px, 4vw, 48px);
+    border-radius: 20px;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '';
+    flex: none;
+    width: 16px;
+    height: 16px;
+    background:
+      linear-gradient(currentcolor, currentcolor) center / 16px 2px no-repeat,
+      linear-gradient(currentcolor, currentcolor) center / 2px 16px no-repeat;
+  }
+
+  details[open] > summary::after {
+    background: linear-gradient(currentcolor, currentcolor) center / 16px 2px no-repeat;
+  }
+
+  details > :not(summary) {
+    margin: 0 clamp(20px, 4vw, 48px);
+    padding-bottom: 16px;
+  }
+
+  details > :last-child {
+    padding-bottom: 28px;
+  }
+
+  .versions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+    gap: 40px 64px;
+  }
+
+  .versions > div {
+    max-width: 68ch;
+  }
+
+  h3 {
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  h3:not(:first-child) {
+    margin-top: 28px;
+  }
+
+  h3 ~ p {
+    margin-top: 10px;
+  }
+
+  .tags {
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .credits {
+    display: grid;
+    gap: 6px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 32px;
+    margin-top: clamp(24px, 3vw, 40px);
+  }
+
+  .links a {
+    padding-block: 10px;
+  }
+
+  a {
+    text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    color: var(--green);
+    text-decoration-color: currentcolor;
+  }
+
+  @media (min-width: 1024px) {
+    .company {
+      grid-template-columns: 260px 1fr;
+      gap: 64px;
+    }
+
+    .logo {
+      width: 280px;
+      margin: -8px 0 0 -32px;
+    }
+
+    dl {
+      grid-template-columns: repeat(4, auto);
+      justify-content: space-between;
+    }
+
+    dl > :nth-child(3) {
+      grid-column: span 2; /* the address: company facts in one row, bank in the next */
+    }
+  }
+</style>

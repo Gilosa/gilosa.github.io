@@ -1,0 +1,283 @@
+---
+import { Image } from 'astro:assets';
+import { photos, type PhotoId } from '../data/photos';
+import { BOOKING_URL, MAIN_PHONE, RELOADING_PHONE, SECTION_IDS, tel, WORKSHOP_PHONE } from '../data/site';
+import { getDict, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { services, bookingNote } = getDict(lang);
+
+// Same order as services.items in the dictionaries. The card without a phone is booked online.
+const cards: { photo: PhotoId; phone?: string }[] = [
+  { photo: 'tyres' },
+  { photo: 'repair', phone: WORKSHOP_PHONE },
+  { photo: 'tarp', phone: MAIN_PHONE },
+  { photo: 'reloading', phone: RELOADING_PHONE },
+];
+---
+
+<section class="services" id={SECTION_IDS.services} aria-labelledby="services-title">
+  <h2 class="h2" id="services-title" data-reveal data-keep>{services.title}</h2>
+  <ul class="cards">
+    {
+      services.items.map((item, i) => {
+        const { photo, phone } = cards[i]!;
+        const { src, alt, position } = photos[photo];
+        return (
+          <li class="card" data-service data-reveal>
+            <Image
+              class="photo"
+              src={src}
+              alt={alt[lang]}
+              widths={[400, 640, 800, 1080]}
+              sizes="(min-width: 1100px) 25vw, (min-width: 640px) 50vw, 100vw"
+              style={position && `object-position: ${position}`}
+              loading="lazy"
+            />
+            <div class="body">
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+              <a
+                class="action"
+                href={phone ? tel(phone) : BOOKING_URL}
+                target={phone ? undefined : '_blank'}
+                rel={phone ? undefined : 'noopener'}
+              >
+                <span class="label">
+                  {item.action}{' '}
+                  {phone ? (
+                    <span class="phone">{phone}</span>
+                  ) : (
+                    <span class:list={['note', lang === 'lt' && 'sr']}>{bookingNote}</span>
+                  )}
+                </span>
+                <span class="disc">
+                  <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+                    <path d={phone ? 'M2.5 8h11M8.5 3l5 5-5 5' : 'M4.5 11.5l7-7M5.5 4.5h6v6'} />
+                  </svg>
+                </span>
+              </a>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>
+
+<style>
+  .services {
+    padding-block: clamp(72px, 10vw, 152px) clamp(56px, 8vw, 120px);
+  }
+
+  /* In line with the text inside the panels. */
+  .h2 {
+    max-width: calc(15em + var(--gap) + var(--edge));
+    padding-inline: calc(var(--gap) + var(--edge)) 20px;
+  }
+
+  /* As wide as the panels above and below. */
+  .cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    --clear: 210px;
+    grid-auto-rows: minmax(var(--clear), 1fr) auto auto auto; /* per card: clear photo, title, text, action */
+    gap: var(--gap);
+    margin: clamp(32px, 5vw, 64px) var(--gap) 0;
+  }
+
+  .card {
+    position: relative;
+    display: grid;
+    grid-row: span 4;
+    grid-template: subgrid / minmax(0, 1fr);
+    row-gap: 0;
+    min-width: 0;
+    border-radius: 28px;
+    background: var(--ink);
+    color: var(--white);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* Ends with the text, where the shade is solid, so the subject stays in the clear part above it. */
+  .photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    grid-area: 1 / 1 / 4 / 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform-origin: top;
+    transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .body {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template: subgrid / minmax(0, 1fr);
+    padding: 24px;
+  }
+
+  /* Follows the text however it wraps. Dark enough for white text on a white photo. */
+  .body::before {
+    content: '';
+    z-index: -1;
+    grid-area: 2 / 1 / -1 / 1;
+    margin: -110px -24px -24px;
+    background: linear-gradient(transparent, rgb(20 24 21 / 0.72) 105px, var(--ink) 175px);
+  }
+
+  .body > * {
+    grid-column: 1;
+  }
+
+  h3 {
+    grid-row: 2;
+    font-size: clamp(1.625rem, 2vw, 2rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    grid-row: 3;
+    max-width: 24em;
+    margin-top: 10px;
+    text-wrap: pretty;
+    color: rgb(255 255 255 / 0.84);
+  }
+
+  .action {
+    display: flex;
+    grid-row: 4;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 52px;
+    margin-top: 22px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  /* The whole card is the link's target. */
+  .action::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .action:focus-visible {
+    outline: none;
+  }
+
+  .action:focus-visible::after {
+    border-radius: 28px;
+    outline: 3px solid var(--bright);
+    outline-offset: -6px;
+  }
+
+  .phone,
+  .note {
+    display: block;
+  }
+
+  .phone {
+    color: var(--bright);
+  }
+
+  .note {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: rgb(255 255 255 / 0.84);
+  }
+
+  .disc {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--ink);
+    transition: background-color 0.2s;
+  }
+
+  svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (min-width: 640px) {
+    .cards {
+      --clear: 260px;
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .cards {
+      --clear: clamp(300px, 27vw, 460px);
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (hover: hover) {
+    .card:hover .disc {
+      background: var(--bright);
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .card:hover .photo {
+      transform: scale(1.04);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .photo,
+    .disc {
+      transition: none;
+    }
+  }
+
+  /*
+   * On paper the photo stands above the words. A photo that lies under rows of a grid is lost at a page break:
+   * browsers do not cut pictures in two, they move them past the edge of the card.
+   */
+  @media print {
+    .cards {
+      grid-auto-rows: auto;
+    }
+
+    .card,
+    .body {
+      display: block;
+    }
+
+    .card {
+      grid-row: auto;
+      break-inside: avoid;
+    }
+
+    .photo {
+      position: static;
+      height: 200px;
+    }
+
+    .body::before {
+      display: none;
+    }
+  }
+</style>

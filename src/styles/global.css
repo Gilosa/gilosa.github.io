@@ -1,0 +1,181 @@
+:root {
+  --ink: #141815;
+  --white: #fff;
+  --mist: #f1f4f0;
+  --green: #37761d; /* text on light backgrounds */
+  --bright: #7ccb5a; /* text on dark backgrounds */
+  --yellow: #ffd02e; /* small accents only; never text on white */
+  --radius: 26px;
+  --edge: max(clamp(20px, 5vw, 72px), 50vw - 700px); /* text to panel edges */
+  --gap: 12px; /* panels to window edges */
+  --bar: 64px; /* height of the menu bar */
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gap: 20px;
+    --bar: 72px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(env(safe-area-inset-top) + var(--gap) + var(--bar) + 12px); /* anchors land below the floating menu */
+}
+
+@media (max-width: 767px) {
+  :root {
+    --phone-bar: clamp(64px, 4rem, 84px); /* height of the bar at the bottom; grows with the visitor's text size */
+  }
+
+  html {
+    /* Keyboard focus stops above the phone bar. */
+    scroll-padding-bottom: calc(var(--phone-bar) + max(var(--gap), env(safe-area-inset-bottom)) + 12px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  font-family: 'Red Hat Display Variable', system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--white);
+  overflow-wrap: break-word;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+ul[class],
+ol[class] {
+  padding: 0;
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+
+.panel :focus-visible {
+  outline-color: var(--bright);
+}
+
+/* Dark rounded panel, inset from the window edges. */
+.panel {
+  margin: var(--gap);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--white);
+  overflow: hidden;
+}
+
+/* Faint dot pattern for white areas. */
+.dots {
+  background-image: radial-gradient(rgb(20 24 21 / 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Inside a panel: in line with the text of the other panels. */
+.wrap {
+  padding-inline: var(--edge);
+}
+
+.h2 {
+  font-size: clamp(2.125rem, 5.5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* For screen readers only. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--ink);
+}
+
+.skip:not(:focus) {
+  transform: translateY(-200%);
+}
+
+/* On paper the menu stays at the top of the first page, and the phone bar has no use. */
+@media print {
+  [data-header] {
+    position: absolute !important;
+  }
+
+  [data-mobile-bar] {
+    display: none !important;
+  }
+
+  /* No heading alone at the foot of a page. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+
+  /* Chrome ignores break-after before a grid. So the heading claims the room of the first cards, without taking it. */
+  [data-keep] {
+    break-inside: avoid;
+  }
+
+  [data-keep]::after {
+    content: '';
+    display: block;
+    height: 340px;
+    margin-bottom: -340px;
+  }
+}
